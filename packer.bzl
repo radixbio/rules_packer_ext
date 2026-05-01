@@ -1,7 +1,8 @@
 load("@aspect_bazel_lib//lib:expand_make_vars.bzl", "expand_locations")
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@com_github_rules_packer_config//:config.bzl", "PACKER_ARCH", "PACKER_BIN_NAME", "PACKER_DEBUG", "PACKER_DISPLAY", "PACKER_GLOBAL_SUBS", "PACKER_OS", "PACKER_SHAS", "PACKER_VERSION")
-load("@com_github_rules_qemu//:utils.bzl", "resolve_qemu_path")
+load("@rules_qemu//accelerator:utils.bzl", "common_accelerators", "label_to_qemu_accel")
+load("@rules_qemu//:utils.bzl", "resolve_qemu_path")
 
 def _get_iso_loc_from_tgt(tgt):
     # this is passed a bazel target for input_img
@@ -93,7 +94,7 @@ def _write_config_json(ctx, path, cli_vars, packerfile, var_file, env, out):
         iso_img_loc = path,
         env = str(env),
         qemu = resolve_qemu_path(
-            ctx.toolchains["@com_github_rules_qemu//toolchain:toolchain_type"].info,
+            ctx.toolchains["@rules_qemu//toolchain:toolchain_type"].info,
             ctx.attr.architecture,
         ),
     )
@@ -103,6 +104,29 @@ def _write_config_json(ctx, path, cli_vars, packerfile, var_file, env, out):
         content = pyscript_content,
     )
     return pyscript_input
+
+def _requested_accelerator(accel):
+    if accel in common_accelerators():
+        return accel
+    if accel.startswith("@") or accel.startswith("//") or accel.startswith(":"):
+        return label_to_qemu_accel(accel)
+    fail("Unknown QEMU accelerator '{}'. Expected one of: {}".format(
+        accel,
+        ", ".join(common_accelerators()),
+    ))
+
+def _accelerator_substitution(ctx):
+    if not ctx.attr.accelerators:
+        return None
+
+    toolchain = ctx.toolchains["@rules_qemu//toolchain:toolchain_type"].info
+    return ":".join(
+        [_requested_accelerator(x) for x in ctx.attr.accelerators] +
+        [
+            label_to_qemu_accel(x.label)
+            for x in toolchain.systems[ctx.attr.architecture].accelerators
+        ],
+    )
 
 def _write_pkr_file(ctx, template, substitutions):
     packerfile = ctx.actions.declare_file(ctx.attr.name + ".pkr")
@@ -132,6 +156,9 @@ def _common_init(ctx, pkrfile, varfile, vars):
     # declare our substitutions, merge with the global map, and splice in output / $(locations)
     subst_items = dict(ctx.attr.substitutions) if ctx.attr.substitutions else {}
     subst_items.update(PACKER_GLOBAL_SUBS)
+    accelerator = _accelerator_substitution(ctx)
+    if accelerator:
+        subst_items.update({"{accelerator}": accelerator})
     if subst_items.get("{output}") == "$(location output)":
         subst_items.update({"{output}": out.path})
     if subst_items.get("{name}") == None:
@@ -193,6 +220,7 @@ def _packer_qemu_impl(ctx):
             pyscript_input.path,
         ],
         env = env,
+        use_default_shell_env = True,
         inputs = [x for x in [packerfile, var_file] if x != None] + ctx.files.deps + [pyscript_input] + ctx.attr.input_img.files.to_list(),  # Look, i know it's stupid
         outputs = [out],
         mnemonic = "PackerBuild",
@@ -205,7 +233,7 @@ packer_qemu = rule(
     implementation = _packer_qemu_impl,
     toolchains = [
         "@bazel_tools//tools/python:toolchain_type",
-        "@com_github_rules_qemu//toolchain:toolchain_type",
+        "@rules_qemu//toolchain:toolchain_type",
     ],
     attrs = {
         "architecture": attr.label(
@@ -238,6 +266,9 @@ packer_qemu = rule(
             default = "iso_checksum",
         ),
         "substitutions": attr.string_dict(),  # NOTE: Substitutes in the templates
+        "accelerators": attr.string_list(
+            doc = "QEMU accelerator names or labels, in priority order, used to fill the {accelerator} template substitution.",
+        ),
         "vars": attr.string_dict(),  # NOTE: passed as CLI args
         "env": attr.string_dict(),  # NOTE: passed to the packer command
         "deps": attr.label_list(
@@ -310,7 +341,7 @@ packer_insert_file = rule(
     implementation = _packer_insert_file,
     toolchains = [
         "@bazel_tools//tools/python:toolchain_type",
-        "@com_github_rules_qemu//toolchain:toolchain_type",
+        "@rules_qemu//toolchain:toolchain_type",
     ],
     attrs = {
         "architecture": attr.label(
@@ -336,6 +367,9 @@ packer_insert_file = rule(
             default = "iso_checksum",
         ),
         "substitutions": attr.string_dict(),  # NOTE: Substitutes in the templates
+        "accelerators": attr.string_list(
+            doc = "QEMU accelerator names or labels, in priority order, used to fill the {accelerator} template substitution.",
+        ),
         "env": attr.string_dict(),  # NOTE: passed to the packer command
         "paths": attr.label_keyed_string_dict(
             mandatory = True,
@@ -408,7 +442,7 @@ packer_run_scripts = rule(
     implementation = _packer_run_scripts,
     toolchains = [
         "@bazel_tools//tools/python:toolchain_type",
-        "@com_github_rules_qemu//toolchain:toolchain_type",
+        "@rules_qemu//toolchain:toolchain_type",
     ],
     attrs = {
         "architecture": attr.label(
@@ -434,6 +468,9 @@ packer_run_scripts = rule(
             default = "iso_checksum",
         ),
         "substitutions": attr.string_dict(),  # NOTE: Substitutes in the templates
+        "accelerators": attr.string_list(
+            doc = "QEMU accelerator names or labels, in priority order, used to fill the {accelerator} template substitution.",
+        ),
         "env": attr.string_dict(),  # NOTE: passed to the packer command
         "scripts": attr.label_list(
             allow_files = True,
