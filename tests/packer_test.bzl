@@ -1,6 +1,6 @@
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
-load("@com_github_rules_packer//:packer.bzl", "PackerCommonInfo", "packer_qemu")
+load("@rules_packer//:packer.bzl", "PackerCommonInfo", "packer_qemu")
 
 def _packer_qemu_simple_test_impl(ctx):
     env = analysistest.begin(ctx)
@@ -8,6 +8,7 @@ def _packer_qemu_simple_test_impl(ctx):
     substitutions = target_under_test[PackerCommonInfo].substitutions
     asserts.false(env, "file.txt" == paths.basename("$(location file.txt)"))
     asserts.equals(env, "file.txt", paths.basename(substitutions["{single_file}"]))
+    asserts.true(env, substitutions["{accelerator}"].startswith("tcg"))
     return analysistest.end(env)
 
 packer_qemu_simple_test = analysistest.make(_packer_qemu_simple_test_impl)
@@ -18,6 +19,7 @@ def _test_packer_qemu():
         tags = ["manual"],
         packerfile = "packerfile.json",
         input_img = "image.iso",
+        accelerators = ["tcg"],
         substitutions = {
             "{single_file}": "$(location file.txt)",
             "{list_file}": ",".join(["$(location " + x + ")" for x in [
