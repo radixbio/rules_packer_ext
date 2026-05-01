@@ -64,7 +64,7 @@
     "variables": {
         "accelerator": "tcg",
         "boot_command_prefix": "<enter><wait><f6><esc><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs><bs>",
-        "cpus": "2",
+        "cpus": "1",
         "cpu": "max",
         "disk_size": "16384",
         "display": "gtk",
@@ -81,7 +81,7 @@
         "install_dev_packages": "false",
         "install_vagrant_key": "true",
         "locale": "en_US",
-        "memory": "2048",
+        "memory": "512",
         "no_proxy": "{{env `no_proxy`}}",
         "output": "output",
         "preseed": "http/preseed.cfg",

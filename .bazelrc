@@ -1,2 +1,0 @@
-common --enable_bzlmod
-common --enable_workspace=false

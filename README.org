@@ -1,88 +1,113 @@
 #+title: rules_packer
 
 * Installation
-Add this to your =MODULE.bazel= file:
-#+begin_src python
-bazel_dep(name = "rules_packer", version = "0.2.0")
+** Rules
+*** Installation
+#+begin_src  python
+# TODO http_archive line
+load("@com_github_rules_packer//:packer_config.bzl", "packer_configure")
+# NOTE your packer_configure targets go here
+load("@com_github_rules_packer//:packer_dependencies.bzl", "packer_dependencies")
 
-# Configure packer
-packer_config_ext = use_extension("@rules_packer//:packer_config_extension.bzl", "packer_config_extension")
-packer_config_ext.config(
-    packer_version = "1.8.6",
-    global_substitutions = {
-        "{http_dir}": ".",
-        "{accelerator}": "kvm",
-        "{vga}": "qxl",
-        "{display}": "none",
-        "{headless}": "true",
-        "{cpu}": "Cascadelake-Server-v4",
-    },
-    debug = True,
-)
-use_repo(packer_config_ext, "com_github_rules_packer_config")
+packer_dependencies()
 
-# Load packer dependencies
-packer_dependencies_ext = use_extension("@rules_packer//:packer_dependencies_extension.bzl", "packer_dependencies_extension")
-use_repo(packer_dependencies_ext, "packer")
+load("@aspect_bazel_lib//lib:repositories.bzl", "aspect_bazel_lib_dependencies")
+
+aspect_bazel_lib_dependencies()
 #+end_src
 
-* Configuration Examples
-** Linux headless
+** Configuration
+*** Linux (GTK window)
 #+begin_src python
-packer_config_ext.config(
+packer_configure(
     packer_version = "1.8.6",
+    qemu_version = "wip", # TODO: is it possible to load our own qemu like this?
     global_substitutions = {
-        "{headless}": "true",
-        "{http_dir}": ".",
-        "{accelerator}": "kvm",
-        "{vga}": "none",
-        "{display}": "none",
-        "{cpu}": "Cascadelake-Server-v4",
+        '{headless}': "false",
+        '{http_dir}': ".",
+        '{accelerator}': "kvm",
+        '{vga}': "qxl",
+        '{display}': "gtk",
+        '{cpu}': "Cascadelake-Server-v4" # NOTE: change this to whatever your virtualization target is
     },
+    debug = True
 )
 #+end_src
-** Linux (GTK window)
-#+begin_src python
-packer_config_ext.config(
+*** Linux headless
+#+begin_src python ff
+packer_configure(
     packer_version = "1.8.6",
+    qemu_version = "wip",
     global_substitutions = {
-        "{headless}": "false",
-        "{http_dir}": ".",
-        "{accelerator}": "kvm",
-        "{vga}": "qxl",
-        "{display}": "gtk",
-        "{cpu}": "Cascadelake-Server-v4",
-    },
-    debug = True,
+        '{headless}': "true",
+        '{http_dir}': ".",
+        '{accelerator}': "kvm",
+        '{vga}': "none",
+        '{display}': "none",
+        '{cpu}': "Cascadelake-Server-v4" # NOTE: change this to whatever your virtualization target is
+    }
 )
+
 #+end_src
-** MacOS (cocoa window)
+*** MacOS (cocoa window)
 #+begin_src python
-packer_config_ext.config(
+packer_configure(
     packer_version = "1.8.6",
+    qemu_version = "wip", # TODO: is it possible to load our own qemu like this?
     global_substitutions = {
-        "{http_dir}": ".",
-        "{accelerator}": "tcg",
-        "{vga}": "cirrus",
-        "{display}": "cocoa",
-        "{cpu}": "Cascadelake-Server-v4",
+        '{http_dir}': ".",
+        '{accelerator}': "tcg", # TODO: confirm hvm works here
+        '{vga}': "cirrus",
+        '{display}': "cocoa",
+        '{cpu}': "Cascadelake-Server-v4"
     },
-    debug = True,
+    debug = True # This enables better errors in packer, but is not needed (PACKER_LOG=1)
 )
+
 #+end_src
-** Enabling non-headless (GUI) windows on the host
+** Enabling non-headless (GUI) windows on the host system
 *** Linux
-Set =headless= to =false=, supply =vga = qxl= and =display = gtk=.
+You should set =headless= to =false=, and supply a VGA adapter like =qxl= in =vga= and set the =display= to be =gtk=
 *** MacOS
-Use =display = cocoa= and =vga = cirrus=.
+using =cocoa= and =cirrus= for the =qemuargs='s =display= and =vga= arguments appears to let this work on MacOS
 
-* Rule usage
-Special variables available in =substitutions=, =vars=, and =env=:
+* TODO Usage
+github action to publish this needs to be set up in order for the usual =http_archive= bazel installation to work
+#+INCLUDE: "./WORKSPACE" :lines 5-32
+#+transclude: [[WORKSPACE]]
+#+begin_src python
+load("@com_github_rules_packer//:packer_config.bzl", "packer_configure")
 
-| interpolation         | meaning                                            |
-|-----------------------+----------------------------------------------------|
-| =$(location depfile)= | any file in =deps= can be accessed this way        |
-| =$(location output)=  | the output directory (packer's =output_directory=) |
-| ={iso_sha}=           | sha256 of the input ISO                            |
-| ={input_img}=         | the target path of the =input_img= argument        |
-| ={iso}=               | substitution of the input_img in packerfiles       |
+packer_configure(
+    packer_version = "1.8.6",
+    qemu_version = "wip", # TODO: is it possible to load our own qemu like this?
+    global_substitutions = {
+        '"{$foo}"': "bar",
+        '{http_dir}': ".",
+        '{accelerator}': "kvm",
+        '{vga}': "qxl",
+        '{display}': "gtk",
+        '{cpu}': "Cascadelake-Server-v4"
+    },
+    debug = True
+)
+
+
+load("@com_github_rules_packer//:packer_dependencies.bzl", "packer_dependencies")
+
+packer_dependencies()
+
+load("@aspect_bazel_lib//lib:repositories.bzl", "aspect_bazel_lib_dependencies")
+
+aspect_bazel_lib_dependencies()
+#+end_src
+** Rule usage
+There are several special variables and facilities for getting the packer experience to be more ergonomic
+|---------------------+----------------------------------------------------+---------------------------------------|
+| interpolation       | meaning                                            | where                                 |
+|---------------------+----------------------------------------------------+---------------------------------------|
+| $(location depfile) | any file in deps can be accessed this way          | in =substitutions= or =vars= or =env= |
+| $(location output)  | the output directory (packer's =output_directory=) | in =substitutions= or =vars=          |
+| {iso_sha}           |                                                    |                                       |
+| {input_img}         | the target path of the =input_img= argument        | in =substitutions= or =vars= or =env= |
+| {iso}               | the substitution of the input_img                  | in your packerfile or varfile         |
