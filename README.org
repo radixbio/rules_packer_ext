@@ -3,18 +3,18 @@
 * Installation
 Add this to your =MODULE.bazel= file:
 #+begin_src python
-bazel_dep(name = "rules_qemu", version = "0.2.1")
+bazel_dep(name = "rules_qemu", version = "0.2.2")
 archive_override(
     module_name = "rules_qemu",
-    strip_prefix = "rules_qemu_ext-0.2.1",
-    urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.1.tar.gz"],
+    strip_prefix = "rules_qemu_ext-0.2.2",
+    urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.2.tar.gz"],
 )
 
-bazel_dep(name = "rules_packer", version = "0.2.3")
+bazel_dep(name = "rules_packer", version = "0.2.4")
 archive_override(
     module_name = "rules_packer",
-    strip_prefix = "rules_packer_ext-0.2.3",
-    urls = ["https://github.com/radixbio/rules_packer_ext/archive/refs/tags/v0.2.3.tar.gz"],
+    strip_prefix = "rules_packer_ext-0.2.4",
+    urls = ["https://github.com/radixbio/rules_packer_ext/archive/refs/tags/v0.2.4.tar.gz"],
 )
 
 # Configure QEMU toolchain
