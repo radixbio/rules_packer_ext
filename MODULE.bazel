@@ -3,15 +3,15 @@ module(
     version = "0.2.0",
 )
 
-bazel_dep(name = "bazel_skylib", version = "1.9.0")
-bazel_dep(name = "aspect_bazel_lib", version = "2.21.2")  # needed for rules_packer
-bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")  # needed for rules_packer
+bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(
     name = "rules_qemu",
     version = "0.2.0",
 )
-bazel_dep(name = "rules_python", version = "1.7.0")
+bazel_dep(name = "rules_python", version = "1.9.3")
 
 local_path_override(
     module_name = "rules_qemu",
