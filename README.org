@@ -10,11 +10,11 @@ archive_override(
     urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.1.tar.gz"],
 )
 
-bazel_dep(name = "rules_packer", version = "0.2.1")
+bazel_dep(name = "rules_packer", version = "0.2.2")
 archive_override(
     module_name = "rules_packer",
-    strip_prefix = "rules_packer_ext-0.2.1",
-    urls = ["https://github.com/radixbio/rules_packer_ext/archive/refs/tags/v0.2.1.tar.gz"],
+    strip_prefix = "rules_packer_ext-0.2.2",
+    urls = ["https://github.com/radixbio/rules_packer_ext/archive/refs/tags/v0.2.2.tar.gz"],
 )
 
 # Configure QEMU toolchain

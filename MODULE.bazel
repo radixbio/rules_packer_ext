@@ -1,6 +1,6 @@
 module(
     name = "rules_packer",
-    version = "0.2.1",
+    version = "0.2.2",
 )
 
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
@@ -13,9 +13,11 @@ bazel_dep(
 )
 bazel_dep(name = "rules_python", version = "1.9.3")
 
-local_path_override(
+archive_override(
     module_name = "rules_qemu",
-    path = "../rules_qemu",
+    integrity = "sha256-VxfiByxBApgyPiTO/rmukXlFFAcO7sjAdBp8Zx1qUDM=",
+    strip_prefix = "rules_qemu_ext-0.2.1",
+    urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.1.tar.gz"],
 )
 
 # Configure packer (default for standalone builds; root MODULE.bazel overrides for monorepo)
