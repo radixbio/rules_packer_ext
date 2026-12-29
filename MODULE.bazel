@@ -9,15 +9,15 @@ bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(
     name = "rules_qemu",
-    version = "0.2.1",
+    version = "0.2.2",
 )
 bazel_dep(name = "rules_python", version = "1.9.3")
 
 archive_override(
     module_name = "rules_qemu",
-    integrity = "sha256-VxfiByxBApgyPiTO/rmukXlFFAcO7sjAdBp8Zx1qUDM=",
-    strip_prefix = "rules_qemu_ext-0.2.1",
-    urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.1.tar.gz"],
+    integrity = "sha256-LckOtO0d2XeCaP3R0BbqUe7AeqZ10CaMDAHxai/FDSA=",
+    strip_prefix = "rules_qemu_ext-0.2.2",
+    urls = ["https://github.com/radixbio/rules_qemu_ext/archive/refs/tags/v0.2.2.tar.gz"],
 )
 
 # Configure packer (default for standalone builds; root MODULE.bazel overrides for monorepo)
